@@ -1,0 +1,29 @@
+.app { display: flex; min-height: 100vh; flex-direction: column; }
+.header { border-bottom: 1px solid var(--rule); }
+.headerInner, .main, .footerInner { width: min(var(--content-width), calc(100% - 48px)); margin-inline: auto; }
+.headerInner { display: flex; min-height: 80px; align-items: center; justify-content: space-between; gap: 32px; }
+.brand { display: inline-flex; align-items: center; flex-shrink: 0; }
+.brand img { display: block; width: auto; height: 46px; margin-left: -6.4px; }
+.nav { display: flex; align-items: center; gap: clamp(16px, 3.5vw, 42px); }
+.navLink { position: relative; padding-block: 8px; color: var(--soft-ink); text-decoration: none; font-size: 14px; }
+.navLink:hover, .active { color: var(--ink); }
+.active::after { position: absolute; right: 0; bottom: 1px; left: 0; height: 2px; background: var(--ink); content: ''; }
+.main { flex: 1; padding-block: clamp(42px, 8vw, 88px); }
+.footer { margin-top: auto; }
+.checker { height: 8px; background: repeating-conic-gradient(var(--rule) 0% 25%, var(--paper) 0% 50%) 0 0 / 12px 12px; }
+.footerInner { display: flex; min-height: 72px; align-items: center; justify-content: space-between; gap: 20px; color: var(--soft-ink); font-size: 13px; }
+.footerInner a { color: var(--ink); text-underline-offset: 3px; }
+@media (max-width: 640px) {
+  .headerInner, .main, .footerInner { width: min(100% - 32px, var(--content-width)); }
+  .headerInner { min-height: 0; align-items: flex-start; flex-direction: column; gap: 14px; padding-block: 18px 12px; }
+  .brand img { height: 46px; }
+  .nav { width: 100%; flex-wrap: wrap; justify-content: space-between; gap: 8px 14px; }
+  .navLink { font-size: 13px; }
+  .footerInner { align-items: flex-start; flex-direction: column; justify-content: center; gap: 4px; padding-block: 16px; }
+}
+@media (max-width: 599px) {
+  .headerInner { min-height: 0; align-items: flex-start; flex-direction: column; gap: 0; padding-block: 12px 0; }
+  .brand img { height: 40px; }
+  .nav { width: 100%; min-width: 0; flex: none; flex-wrap: nowrap; justify-content: space-between; gap: 0; overflow: visible; white-space: nowrap; }
+  .navLink { display: inline-flex; min-width: 44px; min-height: 44px; flex: 0 0 auto; align-items: center; justify-content: center; padding-block: 8px; font-size: 12px; }
+}

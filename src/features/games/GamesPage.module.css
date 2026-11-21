@@ -1,0 +1,68 @@
+.page { max-width: var(--content-width); margin-inline: auto; }
+.header { max-width: 720px; margin-bottom: 38px; }
+.kicker { margin: 0 0 10px; color: var(--soft-ink); font-family: var(--font-label); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
+.header h1 { margin: 0 0 26px; font-family: var(--font-display); font-size: clamp(40px, 7vw, 64px); font-weight: 500; letter-spacing: -.04em; line-height: 1.05; }
+.searchRow { display: grid; gap: 7px; max-width: 520px; }
+.searchRow label { color: var(--soft-ink); font-family: var(--font-label); font-size: 11px; letter-spacing: .07em; text-transform: uppercase; }
+.searchControl { display: flex; min-height: 48px; border: 1px solid var(--rule); background: var(--card); }
+.searchControl input { width: 100%; min-width: 0; padding: 11px 13px; border: 0; border-radius: 0; outline: 0; color: var(--ink); background: transparent; font: inherit; }
+.searchControl input:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; z-index: 1; }
+.searchControl input::placeholder { color: var(--soft-ink); opacity: 1; }
+.searchControl input::-webkit-search-cancel-button { display: none; }
+.searchControl button, .pagination button, .error button, .inlineError button { padding: 8px 13px; border: 0; border-left: 1px solid var(--rule); border-radius: 0; color: var(--ink); background: var(--card); cursor: pointer; }
+.searchControl button:hover, .pagination button:hover:not(:disabled), .error button:hover, .inlineError button:hover { background: var(--paper); }
+.resultCount { margin: 0 0 17px; color: var(--soft-ink); font-size: 13px; font-variant-numeric: tabular-nums; }
+.grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: stretch; gap: 24px; }
+.skeleton { display: flex; min-width: 0; height: 100%; flex-direction: column; padding: 14px; border: 1px solid var(--rule-strong); border-radius: var(--radius); background: var(--card); }
+.skeletonArt { width: 100%; flex: none; aspect-ratio: 1 / 1; padding: 14px; border: 1px solid var(--rule); background: var(--card); animation: pulse 1.5s ease-in-out infinite alternate; }
+.skeletonDetails { display: flex; min-width: 0; flex: 1; flex-direction: column; }
+.skeletonTitle { display: flex; height: calc(2.5em + 10px); flex: none; flex-direction: column; gap: 5px; margin-bottom: 8px; padding-top: 10px; font-size: 19px; }
+.skeletonTitle i, .skeletonMetadata i { display: block; height: 9px; background: #E9DECB; }
+.skeletonTitle i:first-child { width: 72%; height: 10px; }
+.skeletonTitle i:last-child { width: 58%; }
+.skeletonMetadata { display: grid; grid-template-columns: 1fr 1.3fr .7fr; gap: 8px; margin: auto 0 0; padding-top: 12px; border-top: 1px solid var(--rule); }
+.skeletonMetadata span { display: grid; grid-template-rows: 15px 19.5px; gap: 3px; }
+.skeletonMetadata i:first-child { width: 80%; height: 7px; align-self: center; }
+.skeletonMetadata i:last-child { width: 58%; height: 9px; align-self: center; }
+.skeletonMobileStats { display: none; }
+.empty { margin-top: 18px; padding: 30px 0 10px; border-top: 1px solid var(--rule); }
+.checker { height: 8px; margin-bottom: 24px; background: repeating-conic-gradient(var(--rule) 0% 25%, var(--paper) 0% 50%) 0 0 / 12px 12px; }
+.empty h2 { margin: 0 0 6px; font-family: var(--font-display); font-size: 28px; font-weight: 500; }
+.empty p { margin: 0; color: var(--soft-ink); }
+.error, .inlineError { display: flex; align-items: center; gap: 16px; padding: 14px 16px; border: 1px solid var(--rule); background: var(--card); }
+.error { max-width: 600px; }
+.error p { margin: 0 auto 0 0; }
+.error button, .inlineError button { min-height: 38px; border: 1px solid var(--ink); background: transparent; }
+.inlineError { margin-bottom: 20px; }
+.pagination { display: flex; align-items: center; justify-content: center; gap: 16px; margin-top: 40px; }
+.pagination > button { min-height: 40px; border: 1px solid var(--rule); }
+.pagination button:disabled { color: #838899; cursor: not-allowed; }
+.pageNumbers { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px; }
+.pageNumbers button { min-width: 38px; min-height: 38px; border: 1px solid transparent; }
+.pageNumbers > span { display: grid; min-width: 18px; min-height: 38px; place-items: center; color: var(--soft-ink); }
+.pageNumbers button[aria-current='page'] { border-color: var(--ink); background: var(--card); font-weight: 600; }
+@keyframes pulse { from { opacity: .55; } to { opacity: 1; } }
+@media (max-width: 900px) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .header { margin-bottom: 28px; } .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; } .pagination { gap: 8px; } .pagination > button { padding-inline: 9px; } .pageNumbers button { min-width: 34px; } }
+@media (max-width: 380px) { .grid { grid-template-columns: 1fr; } }
+@media (max-width: 599px) {
+  .grid { grid-template-columns: 1fr; gap: 12px; }
+  .skeleton { flex-direction: row; align-items: flex-start; gap: 12px; }
+  .skeletonArt { width: 96px; height: 96px; flex: 0 0 96px; padding: 6px; }
+  .skeletonDetails { justify-content: flex-start; }
+  .skeletonTitle { height: 2.5em; margin: 0; padding: 0; }
+  .skeletonMetadata { display: none; }
+  .skeletonMobileStats { display: block; width: 100%; height: 10px; margin-top: 8px; background: #E9DECB; }
+}
+@media (max-width: 599px) { .pagination > button, .pageNumbers button { min-height: 44px; } }
+@media (max-width: 380px) {
+  .pagination { justify-content: space-between; gap: 0; }
+  .pagination > button { display: grid; width: 44px; min-width: 44px; height: 44px; place-items: center; padding: 0; font-size: 0; }
+  .pagination > button::before { width: 8px; height: 8px; border-top: 2px solid currentcolor; border-right: 2px solid currentcolor; content: ''; }
+  .pagination > button[aria-label='Previous page']::before { transform: rotate(-135deg); }
+  .pagination > button[aria-label='Next page']::before { transform: rotate(45deg); }
+  .pageNumbers { flex-wrap: nowrap; gap: 0; }
+  .pageNumbers button { width: 44px; min-width: 44px; height: 44px; padding: 0; }
+  .pageNumbers > span { min-width: 8px; min-height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) { .skeletonArt { animation: none; } }

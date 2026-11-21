@@ -1,0 +1,39 @@
+:root {
+  color-scheme: light;
+  --paper: #F9F3E6;
+  --card: #FFFBF4;
+  --ink: #1C2B4B;
+  --soft-ink: #5E6679;
+  --rule: #D8C9B0;
+  --rule-strong: #BBA98A;
+  --signal-red: #B3302B;
+  --radius: 2px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --text-xs: 12px;
+  --text-sm: 14px;
+  --text-base: 16px;
+  --text-lg: 18px;
+  --text-xl: 24px;
+  --text-2xl: 32px;
+  --text-3xl: 48px;
+  --text-4xl: 64px;
+  --font-display: 'Fraunces', Georgia, serif;
+  --font-body: 'Instrument Sans', sans-serif;
+  --font-label: 'IBM Plex Mono', monospace;
+  --content-width: 1160px;
+}
+
+.label {
+  color: var(--soft-ink);
+  font-family: var(--font-label);
+  font-size: var(--text-xs);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}

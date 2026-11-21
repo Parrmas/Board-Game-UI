@@ -1,0 +1,46 @@
+import { useState } from 'react'
+import { Link } from 'react-router-dom'
+import styles from './GameCard.module.css'
+
+export type GameCardGame = {
+  bgg_id: number
+  name: string
+  image_url?: string | null
+  min_players?: number | null
+  max_players?: number | null
+  playing_time?: number | null
+  year_published?: number | null
+}
+type GameCardProps = { game: GameCardGame }
+
+export function GameCard({ game }: GameCardProps) {
+  const [imageFailed, setImageFailed] = useState(false)
+  const playerRange = game.min_players != null && game.max_players != null
+    ? game.min_players === game.max_players ? String(game.min_players) : `${game.min_players}–${game.max_players}`
+    : null
+  const mobileStats = [
+    playerRange ? `${playerRange} players` : null,
+    game.playing_time != null ? `${game.playing_time} min` : null,
+    game.year_published != null ? String(game.year_published) : null,
+  ].filter(Boolean).join(' · ')
+  return (
+    <article className={styles.card}>
+      <Link className={styles.link} to={`/games/${game.bgg_id}`}>
+        <div className={styles.art}>
+          {game.image_url && !imageFailed ? (
+            <img src={game.image_url} alt={`${game.name} box art`} onError={() => setImageFailed(true)} />
+          ) : <span className={styles.fallback}>{game.name}</span>}
+        </div>
+        <div className={styles.details}>
+          <h3 className={styles.title}>{game.name}</h3>
+          <dl className={styles.metadata}>
+            <div><dt>Players</dt><dd>{playerRange ?? '—'}</dd></div>
+            <div><dt>Playing time</dt><dd>{game.playing_time != null ? `${game.playing_time} min` : '—'}</dd></div>
+            <div><dt>Year</dt><dd>{game.year_published ?? '—'}</dd></div>
+          </dl>
+          {mobileStats && <p className={styles.mobileStats}>{mobileStats}</p>}
+        </div>
+      </Link>
+    </article>
+  )
+}

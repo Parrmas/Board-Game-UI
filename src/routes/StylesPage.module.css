@@ -1,0 +1,26 @@
+.page { max-width: 900px; }
+.intro { max-width: 660px; padding-bottom: 40px; }
+.intro h1 { margin: 8px 0 12px; font-family: var(--font-display); font-size: clamp(42px, 7vw, 70px); font-weight: 500; letter-spacing: -0.04em; line-height: 1.02; }
+.intro p:last-child { max-width: 52ch; margin: 0; color: var(--soft-ink); }
+.kicker, .label { color: var(--soft-ink); font-family: var(--font-label); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
+.section { padding-block: 25px 34px; border-top: 1px solid var(--rule); }
+.section h2 { margin: 0 0 18px; font-family: var(--font-display); font-size: 26px; font-weight: 500; }
+.swatches { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.swatch { display: grid; grid-template-columns: 42px 1fr; align-items: center; column-gap: 12px; row-gap: 2px; }
+.swatch span { grid-row: span 2; width: 42px; height: 42px; border: 1px solid var(--rule); }
+.swatch strong { font-size: 14px; font-weight: 500; }
+.swatch code { color: var(--soft-ink); font-family: var(--font-label); font-size: 10px; }
+.typeSamples { display: grid; grid-template-columns: 1.1fr 1fr; align-items: center; gap: 16px 32px; }
+.display { margin: 0; font-family: var(--font-display); font-size: clamp(28px, 4vw, 42px); line-height: 1.1; }
+.body { max-width: 42ch; margin: 0; color: var(--soft-ink); }
+.label { grid-column: 1 / -1; margin: 0; font-variant-numeric: tabular-nums; }
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.primary, .secondary { min-height: 42px; padding: 9px 16px; border: 1px solid var(--ink); border-radius: var(--radius); cursor: pointer; }
+.primary { color: var(--card); background: var(--ink); }
+.secondary { color: var(--ink); background: transparent; }
+.primary:hover { background: #263958; }
+.secondary:hover { background: var(--card); }
+.chip { padding: 5px 10px; border: 1px solid var(--rule); border-radius: var(--radius); color: var(--soft-ink); font-size: 13px; }
+.selected { border-color: var(--signal-red); color: var(--signal-red); }
+.card { width: min(100%, 250px); }
+@media (max-width: 560px) { .swatches { grid-template-columns: repeat(2, minmax(0, 1fr)); } .typeSamples { grid-template-columns: 1fr; } .label { grid-column: auto; line-height: 1.8; } }

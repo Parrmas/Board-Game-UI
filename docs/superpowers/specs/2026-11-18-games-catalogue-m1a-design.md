@@ -1,0 +1,9 @@
+# Games Catalogue M1a Design
+
+Build the `/games` catalogue for browsing and searching the API-backed game library. The page has a name search above a grid of linked game cards, numbered pagination based on `/games/count`, and loading, empty, and retryable error states. Search state is shareable through the `page` and `name` URL query parameters. The controlled local input restores from the URL, caps at 100 characters, trims and syncs via history replace after about 300 ms, and resets page to 1 on change. It has a clear button. Empty names are omitted from API requests because the API rejects an empty name. Previous results stay visible during a new search.
+
+Keep the implementation within the existing Vite, React Router, TanStack Query, API client, component, and CSS Module structure. Add a typed list/count API layer, a tested URL parser, and card metadata for players, playing time, and year. Preserve previous query results during page and search changes. Do not add filters, sorting, detail page behavior, or other later milestone work.
+
+The sensible implementation approach is to keep query parsing and API calls separate from the route component, let TanStack Query own fetching and previous-data retention, and extend the existing `GameCard` for linked metadata. An alternative would place API requests and URL parsing directly in the route; that has fewer files but makes the required parsing test and query behavior harder to isolate. The separated approach is selected for testability and fit with the existing `src/api` and `src/features` conventions.
+
+Use the locked design system in `AGENTS.md`: warm paper surfaces, Fraunces titles, IBM Plex Mono uppercase metadata labels, flat cards, contain-fit art with name fallback, and checkerboard texture only in the empty state. API response shapes and fields follow the provided `AGENTS.md` contract because the repository README is empty and the local Swagger server is unavailable.

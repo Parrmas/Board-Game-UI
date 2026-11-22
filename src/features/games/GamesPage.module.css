@@ -66,3 +66,26 @@
   .pageNumbers > span { min-width: 8px; min-height: 44px; }
 }
 @media (prefers-reduced-motion: reduce) { .skeletonArt { animation: none; } }
+.catalogueLayout { display: flex; align-items: flex-start; gap: 28px; }
+.desktopFilters { flex: 0 0 260px; }
+.resultsColumn { min-width: 0; flex: 1; }
+.filterBar { display: none; align-items: center; justify-content: space-between; margin: 0 0 14px; }
+.filterBar > button { min-height: 42px; padding: 8px 12px; border: 1px solid var(--ink); color: var(--ink); background: transparent; font: inherit; cursor: pointer; }
+.filterBar > button span { margin-left: 5px; font-family: var(--font-label); font-size: 12px; }
+.chips { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 16px; }
+.chip { min-height: 32px; padding: 5px 8px; border: 1px solid var(--signal-red); color: var(--signal-red); background: transparent; font-size: 12px; cursor: pointer; }
+.scrim { position: fixed; z-index: 19; inset: 0; border: 0; background: rgb(28 43 75 / 28%); }
+.emptyClear { margin-top: 16px; padding: 9px 12px; border: 1px solid var(--ink); color: var(--ink); background: transparent; font: inherit; cursor: pointer; }
+@media (max-width: 900px) { .catalogueLayout { display: block; } .desktopFilters { display: none; } .filterBar { display: flex; } }
+.clearButton { min-height: 32px; padding: 5px 9px; border: 1px solid var(--ink); color: var(--ink); background: transparent; font: inherit; font-size: 12px; cursor: pointer; }
+.clearButton:hover { background: var(--paper); }
+.clearButton:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.chip { min-height: 36px; border-color: var(--ink); color: var(--ink); }
+.chip span { color: var(--ink); }
+@media (max-width: 900px) { .chip, .chips .clearButton { min-height: 44px; } }
+.searchControl { position: relative; }
+.searchControl input { padding-right: 52px; outline: 0; }
+.searchControl:focus-within { z-index: 2; outline: 3px solid var(--ink); outline-offset: 2px; }
+.searchControl button { position: absolute; top: 1px; right: 1px; bottom: 1px; display: grid; width: 46px; min-height: 44px; place-items: center; padding: 0; border: 0; color: var(--ink); background: transparent; font-size: 22px; }
+.searchControl button:hover { background: var(--paper); }
+@media (max-width: 900px) { .searchControl button { width: 48px; min-height: 44px; } }

@@ -1,12 +1,13 @@
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { MemoryRouter, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
-import { getGameCount, getGames } from '../../api/games'
+import { getFilterOptions, getGameCount, getGames, getReferences, searchReferences } from '../../api/games'
 import type { Game, GameListResponse } from '../../api/games'
 import { GamesPage } from './GamesPage'
 
-vi.mock('../../api/games', () => ({ getGames: vi.fn(), getGameCount: vi.fn() }))
+vi.mock('../../api/games', () => ({ getGames: vi.fn(), getGameCount: vi.fn(), getFilterOptions: vi.fn(), getReferences: vi.fn(), searchReferences: vi.fn() }))
 
 const sampleGame: Game = {
   bgg_id: 13,
@@ -44,6 +45,11 @@ function renderPage(search = '', entries?: string[]) {
 describe('GamesPage', () => {
   beforeEach(() => {
     vi.mocked(getGames).mockResolvedValue({ data: [sampleGame] })
+    vi.mocked(getReferences).mockResolvedValue({ data: [] })
+    vi.mocked(searchReferences).mockImplementation(async (_kind, name) => ({ data: name === 'coop'
+      ? [{ bgg_id: 31, name: 'Coop' }, { bgg_id: 32, name: 'Cooperative games' }]
+      : [{ bgg_id: 31, name: 'Chess' }] }))
+    vi.mocked(getFilterOptions).mockResolvedValue({ players: { min: 1, max: 10 }, playtime: { min: 1, max: 240 }, rating: { min: 1, max: 10 }, complexity: { min: 1, max: 5 } })
     vi.mocked(getGameCount).mockResolvedValue({ total: 50 })
   })
   afterEach(() => { cleanup(); vi.useRealTimers(); vi.clearAllMocks(); Reflect.deleteProperty(HTMLElement.prototype, 'scrollIntoView') })
@@ -53,7 +59,7 @@ describe('GamesPage', () => {
 
     expect(screen.getByRole('searchbox', { name: 'Search by name' })).toHaveValue('Azul')
     expect(await screen.findByRole('heading', { name: 'Catan' })).toBeInTheDocument()
-    expect(getGames).toHaveBeenCalledWith({ page: 2, name: 'Azul', limit: 24 })
+    expect(getGames).toHaveBeenCalledWith({ page: 2, name: 'Azul', limit: 24, filters: {} })
   })
 
   it('syncs trimmed search through a debounced replace, clears it, and caps input length', async () => {
@@ -90,12 +96,12 @@ describe('GamesPage', () => {
     expect(input).toHaveValue('7 ')
     await act(async () => { vi.advanceTimersByTime(300); await Promise.resolve(); await Promise.resolve() })
     expect(input).toHaveValue('7 ')
-    expect(getGames).toHaveBeenLastCalledWith({ page: 1, name: '7', limit: 24 })
+    expect(getGames).toHaveBeenLastCalledWith({ page: 1, name: '7', limit: 24, filters: {} })
 
     fireEvent.change(input, { target: { value: '7 wonders' } })
     await act(async () => { vi.advanceTimersByTime(300); await Promise.resolve(); await Promise.resolve() })
     expect(input).toHaveValue('7 wonders')
-    expect(getGames).toHaveBeenLastCalledWith({ page: 1, name: '7 wonders', limit: 24 })
+    expect(getGames).toHaveBeenLastCalledWith({ page: 1, name: '7 wonders', limit: 24, filters: {} })
   })
 
   it('shows numbered pagination based on count and requests the next page', async () => {
@@ -104,7 +110,7 @@ describe('GamesPage', () => {
     expect(await screen.findByRole('heading', { name: 'Catan' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Page 3' })).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Next page' }))
-    await waitFor(() => expect(getGames).toHaveBeenLastCalledWith({ page: 2, name: '', limit: 24 }))
+    await waitFor(() => expect(getGames).toHaveBeenLastCalledWith({ page: 2, name: '', limit: 24, filters: {} }))
     expect(screen.getByTestId('location-search')).toHaveTextContent('?page=2')
   })
 
@@ -124,7 +130,7 @@ describe('GamesPage', () => {
     expect(screen.getAllByText('…')).toHaveLength(2)
 
     fireEvent.click(screen.getByRole('button', { name: 'Next page' }))
-    await waitFor(() => expect(getGames).toHaveBeenLastCalledWith({ page: 51, name: '', limit: 24 }))
+    await waitFor(() => expect(getGames).toHaveBeenLastCalledWith({ page: 51, name: '', limit: 24, filters: {} }))
     expect(scrollIntoView).toHaveBeenCalled()
   })
 
@@ -157,12 +163,93 @@ describe('GamesPage', () => {
     expect(await screen.findByRole('heading', { name: 'Carcassonne' })).toBeInTheDocument()
   })
 
+  it('uses matching-count copy when a filter is active', async () => {
+    renderPage('?min_rating=7')
+    expect(await screen.findByText('50 games match')).toBeInTheDocument()
+  })
+
   it('shows an empty state when there are no matching games', async () => {
     vi.mocked(getGames).mockResolvedValue({ data: [] })
     vi.mocked(getGameCount).mockResolvedValue({ total: 0 })
     renderPage()
 
     expect(await screen.findByText('No games found')).toBeInTheDocument()
+  })
+
+  it('applies the latest drawer draft, including an uncommitted number input, then closes', async () => {
+    renderPage('?page=3')
+    fireEvent.click(screen.getByRole('button', { name: /Filters/ }))
+    const drawer = screen.getAllByRole('complementary', { name: 'Game filters' }).at(-1)!
+    await within(drawer).findByText('Players', { selector: 'legend' })
+    fireEvent.change(within(drawer).getByLabelText('Number of players'), { target: { value: '4' } })
+    const rating = within(drawer).getByRole('textbox', { name: 'Rating minimum' })
+    fireEvent.focus(rating)
+    fireEvent.change(rating, { target: { value: '7.2' } })
+    fireEvent.click(within(drawer).getByRole('button', { name: 'Show 50 games' }))
+
+    await waitFor(() => expect(screen.getByTestId('location-search')).toHaveTextContent('?min_players=4&max_players=4&min_rating=7.2'))
+    expect(screen.getAllByRole('complementary', { name: 'Game filters' })).toHaveLength(1)
+    expect(screen.getByTestId('location-search').textContent).not.toContain('page=')
+  })
+
+  it.each(['close button', 'Escape'])('discards drawer edits when closed with %s', async (closeMethod) => {
+    renderPage('?min_rating=5')
+    fireEvent.click(screen.getByRole('button', { name: /Filters/ }))
+    const drawer = screen.getAllByRole('complementary', { name: 'Game filters' }).at(-1)!
+    await within(drawer).findByText('Players', { selector: 'legend' })
+    fireEvent.change(within(drawer).getByLabelText('Number of players'), { target: { value: '6' } })
+    if (closeMethod === 'close button') fireEvent.click(within(drawer).getByRole('button', { name: 'Close filters' }))
+    else fireEvent.keyDown(document, { key: 'Escape' })
+    expect(screen.getByTestId('location-search')).toHaveTextContent('?min_rating=5')
+    fireEvent.click(screen.getByRole('button', { name: /Filters/ }))
+    const reopenedDrawer = screen.getAllByRole('complementary', { name: 'Game filters' }).at(-1)!
+    await within(reopenedDrawer).findByText('Players', { selector: 'legend' })
+    expect(within(reopenedDrawer).getByLabelText('Number of players')).toHaveValue(null)
+  })
+
+  it('selects a typeahead option with keyboard and adds its id to the URL', async () => {
+    renderPage()
+    const input = screen.getByRole('combobox', { name: 'Search categories' })
+    fireEvent.change(input, { target: { value: 'Chess' } })
+    const option = await screen.findByRole('option', { name: 'Chess' })
+    fireEvent.keyDown(input, { key: 'ArrowDown' })
+    expect(input).toHaveAttribute('aria-activedescendant', option.id)
+    fireEvent.keyDown(input, { key: 'Enter' })
+    await waitFor(() => expect(screen.getByTestId('location-search')).toHaveTextContent('categories=31'))
+    expect(input).toHaveValue('')
+    expect(input).toHaveFocus()
+    expect(input).toHaveAttribute('aria-expanded', 'false')
+  })
+
+  it('Escape closes only an open combobox list inside the drawer', async () => {
+    renderPage()
+    fireEvent.click(screen.getByRole('button', { name: /Filters/ }))
+    const drawer = screen.getAllByRole('complementary', { name: 'Game filters' }).at(-1)!
+    const input = within(drawer).getByRole('combobox', { name: 'Search categories' })
+    const user = userEvent.setup()
+    await user.click(input)
+    await user.keyboard('coop')
+    await screen.findByRole('option', { name: 'Cooperative games' })
+    await user.keyboard('{Escape}')
+    expect(within(drawer).getByRole('heading', { name: 'Filters' })).toBeInTheDocument()
+    expect(within(drawer).queryByRole('listbox')).not.toBeInTheDocument()
+    expect(input).toHaveValue('coop')
+  })
+
+  it('moves through typeahead options with keyboard and selects the active option', async () => {
+    vi.mocked(getReferences).mockResolvedValue({ data: [{ bgg_id: 32, name: 'Cooperative games' }] })
+    renderPage()
+    const input = screen.getByRole('combobox', { name: 'Search categories' })
+    const user = userEvent.setup()
+    await user.click(input)
+    await user.keyboard('coop')
+    const options = await screen.findAllByRole('option')
+    await user.keyboard('{ArrowDown}{ArrowDown}')
+    expect(options[1]).toHaveAttribute('aria-selected', 'true')
+    expect(input).toHaveAttribute('aria-activedescendant', options[1]!.id)
+    await user.keyboard('{Enter}')
+    await waitFor(() => expect(screen.getByTestId('location-search')).toHaveTextContent('categories=32'))
+    expect(await screen.findByRole('button', { name: /Category: Cooperative games/ })).toBeInTheDocument()
   })
 
   it('shows a retry action after a request fails', async () => {

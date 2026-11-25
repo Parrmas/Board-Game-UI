@@ -4,6 +4,7 @@ import { AppShell } from './components/AppShell'
 import { Placeholder } from './routes/Placeholder'
 import { StylesPage } from './routes/StylesPage'
 import { GamesPage } from './features/games/GamesPage'
+import { GameDetailPage } from './features/games/GameDetailPage'
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: false } },
@@ -21,7 +22,7 @@ export default function App() {
           <Route element={<AppShell />}>
             <Route index element={<Navigate to="/games" replace />} />
             <Route path="games" element={<GamesPage />} />
-            <Route path="games/:id" element={<Placeholder title="Game details" />} />
+            <Route path="games/:id" element={<GameDetailPage />} />
             <Route path="stats" element={<Placeholder title="Collection stats" />} />
             <Route path="developers" element={<Placeholder title="For developers" />} />
             <Route path="sign-in" element={<Placeholder title="Sign in" />} />

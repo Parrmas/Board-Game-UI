@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import styles from './GameCard.module.css'
 
 export type GameCardGame = {
@@ -14,6 +14,7 @@ export type GameCardGame = {
 type GameCardProps = { game: GameCardGame }
 
 export function GameCard({ game }: GameCardProps) {
+  const location = useLocation()
   const [imageFailed, setImageFailed] = useState(false)
   const playerRange = game.min_players != null && game.max_players != null
     ? game.min_players === game.max_players ? String(game.min_players) : `${game.min_players}–${game.max_players}`
@@ -25,7 +26,7 @@ export function GameCard({ game }: GameCardProps) {
   ].filter(Boolean).join(' · ')
   return (
     <article className={styles.card}>
-      <Link className={styles.link} to={`/games/${game.bgg_id}`}>
+      <Link className={styles.link} to={`/games/${game.bgg_id}`} state={{ returnTo: `${location.pathname}${location.search}` }}>
         <div className={styles.art}>
           {game.image_url && !imageFailed ? (
             <img src={game.image_url} alt={`${game.name} box art`} onError={() => setImageFailed(true)} />

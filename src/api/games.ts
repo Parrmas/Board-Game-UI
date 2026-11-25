@@ -11,6 +11,20 @@ export type Game = {
   year_published: number | null
 }
 
+export type GameDetail = Game & {
+  description: string | null
+  thumbnail_url: string | null
+  min_playtime: number | null
+  max_playtime: number | null
+  min_age: number | null
+  average_rating: number | null
+  complexity_weight: number | null
+  categories: ReferenceItem[]
+  mechanics: ReferenceItem[]
+  designers: ReferenceItem[]
+  publishers: ReferenceItem[]
+}
+
 export type GameListResponse = { data: Game[] }
 export type GameListParams = { page: number; name: string; limit: number; filters?: GameFilters }
 export type FilterOptions = {
@@ -39,6 +53,10 @@ export function getGames({ page, name, limit, filters = {} }: GameListParams): P
   const params = new URLSearchParams({ limit: String(limit), page: String(page) })
   for (const [key, value] of makeGameParams(name, filters)) params.set(key, value)
   return apiRequest(`/games/list?${params.toString()}`)
+}
+
+export function getGame(id: number): Promise<{ data: GameDetail[] }> {
+  return apiRequest(`/games/get/${id}`)
 }
 
 export function getGameCount(name: string, filters: GameFilters = {}): Promise<{ total: number }> {

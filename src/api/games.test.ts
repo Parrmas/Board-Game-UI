@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { getGameCount, getGames } from './games'
+import { getGame, getGameCount, getGames } from './games'
 
 describe('game endpoints', () => {
   afterEach(() => vi.unstubAllGlobals())
@@ -10,6 +10,15 @@ describe('game endpoints', () => {
 
     await expect(getGames({ page: 2, name: '  ', limit: 24 })).resolves.toEqual({ data: [] })
     expect(fetchMock.mock.calls[0]?.[0]).toContain('/games/list?limit=24&page=2')
+  })
+
+  it('requests a game by BGG id', async () => {
+    const game = { bgg_id: 13, name: 'Catan' }
+    const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({ success: true, data: { data: [game] } }), { status: 200 }))
+    vi.stubGlobal('fetch', fetchMock)
+
+    await expect(getGame(13)).resolves.toEqual({ data: [game] })
+    expect(fetchMock.mock.calls[0]?.[0]).toContain('/games/get/13')
   })
 
   it('encodes a name for list and count requests', async () => {

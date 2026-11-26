@@ -5,6 +5,9 @@ import { Placeholder } from './routes/Placeholder'
 import { StylesPage } from './routes/StylesPage'
 import { GamesPage } from './features/games/GamesPage'
 import { GameDetailPage } from './features/games/GameDetailPage'
+import { AuthProvider } from './features/auth/AuthProvider'
+import { SignInPage } from './features/auth/SignInPage'
+import { ShelfPage } from './features/auth/ShelfPage'
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: false } },
@@ -18,6 +21,7 @@ export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>
+      <AuthProvider>
         <Routes>
           <Route element={<AppShell />}>
             <Route index element={<Navigate to="/games" replace />} />
@@ -25,12 +29,13 @@ export default function App() {
             <Route path="games/:id" element={<GameDetailPage />} />
             <Route path="stats" element={<Placeholder title="Collection stats" />} />
             <Route path="developers" element={<Placeholder title="For developers" />} />
-            <Route path="sign-in" element={<Placeholder title="Sign in" />} />
-            <Route path="shelf" element={<Placeholder title="Your shelf" />} />
+            <Route path="sign-in" element={<SignInPage />} />
+            <Route path="shelf" element={<ShelfPage />} />
             <Route path="_styles" element={<StylesPage />} />
             <Route path="*" element={<NotFound />} />
           </Route>
         </Routes>
+      </AuthProvider>
       </BrowserRouter>
     </QueryClientProvider>
   )

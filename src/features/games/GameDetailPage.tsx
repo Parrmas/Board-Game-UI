@@ -6,6 +6,7 @@ import { ApiError } from '../../api/client'
 import { serializeGameSearchParams } from '../../api/gameSearchParams'
 import { WakingState } from '../../components/WakingState'
 import styles from './GameDetailPage.module.css'
+import { useSavedGame } from '../auth/useSavedGame'
 
 const referenceGroups: Array<{ key: ReferenceKind; label: string }> = [
   { key: 'categories', label: 'Categories' },
@@ -35,7 +36,7 @@ export function GameDetailPage() {
 
 function Detail({ game, browseHref }: { game: GameDetail; browseHref: string }) {
   const [imageFailed, setImageFailed] = useState(false)
-  const [saveMessage, setSaveMessage] = useState(false)
+  const savedGame = useSavedGame(game.bgg_id)
   const players = game.min_players != null && game.max_players != null
     ? game.min_players === game.max_players ? String(game.min_players) : `${game.min_players}–${game.max_players}`
     : '—'
@@ -59,8 +60,8 @@ function Detail({ game, browseHref }: { game: GameDetail; browseHref: string }) 
         <h2 id="quick-look-title">Quick look</h2>
         <dl>{quickLook.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
         <div className={styles.saveGroup}>
-          <button type="button" className={styles.save} onClick={() => setSaveMessage(true)}>Save to shelf</button>
-          {saveMessage && <p className={styles.saveMessage} aria-live="polite">Sign in to save</p>}
+          <button type="button" className={`${styles.save}${savedGame.saved ? ` ${styles.saved}` : ''}`} aria-label="Save to shelf" aria-pressed={savedGame.saved} disabled={savedGame.pending} onClick={savedGame.toggle}>{savedGame.saved ? 'Saved to shelf' : 'Save to shelf'}</button>
+          {savedGame.error && <p className={styles.saveMessage} role="status" aria-live="polite">{savedGame.error}</p>}
         </div>
       </section>
     </div>

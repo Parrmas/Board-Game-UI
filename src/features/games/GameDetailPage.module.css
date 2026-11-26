@@ -17,6 +17,7 @@
 .saveGroup { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: auto; padding-top: 18px; }
 .save { min-height: 44px; padding: 8px 14px; border: 1px solid var(--ink); border-radius: var(--radius); color: var(--card); background: var(--ink); cursor: pointer; }
 .save:hover { color: var(--ink); background: transparent; }
+.save.saved { border-color: var(--signal-red); color: var(--signal-red); background: transparent; }
 .saveMessage { margin: 0; color: var(--soft-ink); font-size: var(--text-sm); }
 .description { margin-top: 36px; padding-top: 24px; border-top: 1px solid var(--rule); }
 .description p { max-width: 70ch; margin: 0; white-space: pre-line; }

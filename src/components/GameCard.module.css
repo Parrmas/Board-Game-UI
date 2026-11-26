@@ -1,4 +1,8 @@
-.card { display: flex; min-width: 0; height: 100%; }
+.card { position: relative; display: flex; min-width: 0; height: 100%; }
+.save { position: absolute; z-index: 1; top: 20px; right: 20px; min-height: 44px; padding: 8px 12px; border: 1px solid var(--ink); color: var(--ink); background: var(--card); font: inherit; font-size: 12px; cursor: pointer; }
+.saved { color: var(--card); background: var(--ink); }
+.save:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.liveStatus { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .link { display: flex; min-width: 0; flex: 1; flex-direction: column; padding: 14px; border: 1px solid var(--rule-strong); border-radius: var(--radius); color: inherit; background: var(--card); text-decoration: none; }
 .link:hover, .link:focus-visible { border-color: var(--ink); }
 .art { display: grid; width: 100%; min-height: 0; flex: none; place-items: center; aspect-ratio: 1 / 1; overflow: hidden; padding: 14px; border: 1px solid var(--rule); background: var(--card); }
@@ -14,7 +18,11 @@
 .link:hover .title { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
 @media (max-width: 420px) { .metadata { grid-template-columns: 1fr; gap: 7px; } .metadata div { display: flex; justify-content: space-between; gap: 8px; } .metadata dd { margin: 0; text-align: right; } }
 @media (max-width: 599px) {
-  .link { flex-direction: row; align-items: flex-start; gap: 12px; }
+  .card { flex-direction: column; padding: 14px; border: 1px solid var(--rule-strong); border-radius: var(--radius); background: var(--card); }
+  .card:hover, .card:focus-within { border-color: var(--ink); }
+  .save { position: static; order: 2; align-self: flex-end; min-height: 44px; margin-top: 8px; }
+  .link { flex-direction: row; align-items: flex-start; gap: 12px; padding: 0; border: 0; border-radius: 0; background: transparent; }
+  .link:hover, .link:focus-visible { border-color: transparent; }
   .art { width: 96px; height: 96px; flex: 0 0 96px; padding: 6px; }
   .details { justify-content: flex-start; }
   .title { margin: 0; }

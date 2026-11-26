@@ -1,0 +1,20 @@
+.page { max-width: var(--content-width); margin-inline: auto; }
+.form { width: min(100%, 520px); padding: 24px; border: 1px solid var(--rule); background: var(--card); }
+.page h1 { margin: 0 0 12px; font-family: var(--font-display); font-size: clamp(36px, 6vw, 56px); font-weight: 500; line-height: 1.1; }
+.switch { display: flex; gap: 12px; margin: 20px 0; border-bottom: 1px solid var(--rule); }
+.switch button { min-height: 42px; padding: 8px 12px; border: 0; border-bottom: 2px solid transparent; color: var(--soft-ink); background: transparent; cursor: pointer; }
+.switch button[aria-pressed='true'] { border-color: var(--ink); color: var(--ink); }
+.fields { display: grid; gap: 14px; }
+.fields label { display: grid; gap: 6px; color: var(--soft-ink); font-family: var(--font-label); font-size: 11px; letter-spacing: .05em; text-transform: uppercase; }
+.fields input { min-height: 44px; padding: 8px 10px; border: 1px solid var(--rule); color: var(--ink); background: var(--paper); font: 16px var(--font-body); }
+.submit { min-height: 44px; margin-top: 6px; padding: 8px 14px; border: 1px solid var(--ink); color: var(--card); background: var(--ink); font: inherit; cursor: pointer; }
+.error { margin: 0; color: var(--signal-red); font-size: 14px; }
+.fieldError { color: var(--ink); font-family: var(--font-body); font-size: 13px; letter-spacing: 0; text-transform: none; }
+.intro { color: var(--soft-ink); }
+.empty { padding: 32px 0; }
+.empty h2 { margin: 18px 0 6px; font-family: var(--font-display); font-weight: 500; }
+.checker { height: 8px; background: repeating-conic-gradient(var(--rule) 0% 25%, var(--paper) 0% 50%) 0 0 / 12px 12px; }
+.grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: stretch; gap: 24px; }
+@media (max-width: 900px) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; } }
+@media (max-width: 599px) { .grid { grid-template-columns: 1fr; gap: 12px; } .form { padding: 18px; } }

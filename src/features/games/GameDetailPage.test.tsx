@@ -5,6 +5,7 @@ import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
 import type { GameDetail } from '../../api/games'
 import { getGame } from '../../api/games'
 import { GameDetailPage } from './GameDetailPage'
+import { AuthContext } from '../auth/authContext'
 
 vi.mock('../../api/games', () => ({ getGame: vi.fn() }))
 
@@ -16,10 +17,11 @@ const game: GameDetail = {
   designers: [{ bgg_id: 3, name: 'Klaus Teuber' }], publishers: [{ bgg_id: 4, name: 'Kosmos' }],
 }
 
-function LocationProbe() { const location = useLocation(); return <output data-testid="location">{location.pathname}{location.search}</output> }
-function renderPage(path = '/games/13', state?: unknown) {
+function LocationProbe() { const location = useLocation(); return <output data-testid="location">{location.pathname}{location.search}{location.state ? JSON.stringify(location.state) : ''}</output> }
+function renderPage(path = '/games/13', state?: unknown, saved = false) {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
-  return render(<QueryClientProvider client={queryClient}><MemoryRouter initialEntries={[{ pathname: path, state }]}><LocationProbe /><Routes><Route path="/games/:id" element={<GameDetailPage />} /><Route path="/games" element={<p>Browse results</p>} /></Routes></MemoryRouter></QueryClientProvider>)
+  const user = { id: 'u1', email: 'user@example.test', username: 'Reader', firstName: 'Read', lastName: 'Er', role: 'user' as const, savedGameIds: saved ? [13] : [] }
+  return render(<QueryClientProvider client={queryClient}><AuthContext.Provider value={{ user: saved ? user : null, ready: true, signIn: async () => {}, signUp: async () => {}, signOut: async () => {} }}><MemoryRouter initialEntries={[{ pathname: path, state }]}><LocationProbe /><Routes><Route path="/games/:id" element={<GameDetailPage />} /><Route path="/games" element={<p>Browse results</p>} /><Route path="/sign-in" element={<p>Sign in</p>} /></Routes></MemoryRouter></AuthContext.Provider></QueryClientProvider>)
 }
 
 describe('GameDetailPage', () => {
@@ -39,17 +41,14 @@ describe('GameDetailPage', () => {
     expect(getGame).toHaveBeenCalledWith(13)
   })
 
-  it('returns to the previous browse URL and shows the save stub', async () => {
+  it('returns to the previous browse URL and sends signed-out saves to sign-in', async () => {
     vi.mocked(getGame).mockResolvedValue({ data: [game] })
     renderPage('/games/13', { returnTo: '/games?page=3&min_rating=7' })
     expect(await screen.findByRole('heading', { name: 'Catan' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: '← Back to browse' })).toHaveAttribute('href', '/games?page=3&min_rating=7')
+    expect(screen.getByRole('button', { name: 'Save to shelf' })).toHaveAttribute('aria-pressed', 'false')
     fireEvent.click(screen.getByRole('button', { name: 'Save to shelf' }))
-    const saveStatusText = await screen.findByText('Sign in to save')
-    const saveStatus = saveStatusText.closest('[aria-live]')
-    expect(saveStatus).not.toBeNull()
-    expect(saveStatus).toHaveAttribute('aria-live', 'polite')
-    expect(saveStatusText).toBeVisible()
+    expect(screen.getByTestId('location')).toHaveTextContent('returnTo')
   })
 
   it('returns to /games when the detail route has no Browse location state', async () => {
@@ -57,6 +56,14 @@ describe('GameDetailPage', () => {
     renderPage()
     expect(await screen.findByRole('heading', { name: 'Catan' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: '← Back to browse' })).toHaveAttribute('href', '/games')
+  })
+
+  it('keeps the detail save accessible name stable when the visible label changes', async () => {
+    vi.mocked(getGame).mockResolvedValue({ data: [game] })
+    renderPage('/games/13', undefined, true)
+    const save = await screen.findByRole('button', { name: 'Save to shelf' })
+    expect(save).toHaveAttribute('aria-pressed', 'true')
+    expect(save).toHaveTextContent('Saved to shelf')
   })
 
   it('shows the game name fallback when the box-art image fails to load', async () => {

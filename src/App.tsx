@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { AppShell } from './components/AppShell'
 import { Placeholder } from './routes/Placeholder'
 import { StylesPage } from './routes/StylesPage'
@@ -8,6 +8,8 @@ import { GameDetailPage } from './features/games/GameDetailPage'
 import { AuthProvider } from './features/auth/AuthProvider'
 import { SignInPage } from './features/auth/SignInPage'
 import { ShelfPage } from './features/auth/ShelfPage'
+import { HomePage } from './features/home/HomePage'
+import { StatsPage } from './features/stats/StatsPage'
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: false } },
@@ -24,10 +26,10 @@ export default function App() {
       <AuthProvider>
         <Routes>
           <Route element={<AppShell />}>
-            <Route index element={<Navigate to="/games" replace />} />
+            <Route index element={<HomePage />} />
             <Route path="games" element={<GamesPage />} />
             <Route path="games/:id" element={<GameDetailPage />} />
-            <Route path="stats" element={<Placeholder title="Collection stats" />} />
+            <Route path="stats" element={<StatsPage />} />
             <Route path="developers" element={<Placeholder title="For developers" />} />
             <Route path="sign-in" element={<SignInPage />} />
             <Route path="shelf" element={<ShelfPage />} />

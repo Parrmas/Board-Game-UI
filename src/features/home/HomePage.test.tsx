@@ -1,7 +1,14 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { getBestForPlayers } from "../../api/discovery";
 import { HomePage } from "./HomePage";
 
 vi.mock("../../api/discovery", () => ({
@@ -30,7 +37,23 @@ function LocationText() {
   );
 }
 
-afterEach(() => vi.clearAllMocks());
+afterEach(() => {
+  cleanup();
+  vi.clearAllMocks();
+});
+
+function renderHomePage() {
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
+  return render(
+    <QueryClientProvider client={client}>
+      <MemoryRouter>
+        <HomePage />
+      </MemoryRouter>
+    </QueryClientProvider>,
+  );
+}
 
 describe("HomePage", () => {
   it("submits an empty search without adding a name parameter", async () => {
@@ -76,5 +99,50 @@ describe("HomePage", () => {
     });
     fireEvent.click(screen.getByRole("button", { name: "Search" }));
     expect(await screen.findByText("/games?name=Azul")).toBeInTheDocument();
+  });
+
+  it("shows the table error and retry button outside the bordered results grid", async () => {
+    vi.mocked(getBestForPlayers).mockRejectedValueOnce(new Error("offline"));
+    renderHomePage();
+
+    expect(
+      await screen.findByText("Games for this table could not load."),
+    ).toBeInTheDocument();
+    const retryButton = screen.getByRole("button", { name: "Try again" });
+    expect(retryButton.closest('[class*="playerResults"]')).toBeNull();
+  });
+
+  it("refetches the table query when retry is clicked", async () => {
+    const fetchBest = vi.mocked(getBestForPlayers);
+    fetchBest.mockRejectedValueOnce(new Error("offline"));
+    renderHomePage();
+    const retryButton = await screen.findByRole("button", { name: "Try again" });
+    const callsBeforeRetry = fetchBest.mock.calls.length;
+
+    fireEvent.click(retryButton);
+
+    await waitFor(() =>
+      expect(fetchBest).toHaveBeenCalledTimes(callsBeforeRetry + 1),
+    );
+  });
+
+  it("disables retry and changes its label while the table query is refetching", async () => {
+    const fetchBest = vi.mocked(getBestForPlayers);
+    fetchBest.mockRejectedValueOnce(new Error("offline"));
+    let finishRetry = () => {};
+    fetchBest.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          finishRetry = () => resolve({ data: [] });
+        }),
+    );
+    renderHomePage();
+    fireEvent.click(await screen.findByRole("button", { name: "Try again" }));
+
+    const retryButton = await screen.findByRole("button", {
+      name: "Trying again…",
+    });
+    expect(retryButton).toBeDisabled();
+    finishRetry();
   });
 });

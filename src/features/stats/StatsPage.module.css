@@ -73,6 +73,9 @@
 .chart:last-child {
   grid-column: 1 / -1;
 }
+.chart:last-child svg {
+  margin-left: 0;
+}
 .chart figcaption {
   margin-bottom: 12px;
   font-family: var(--font-display);
@@ -95,6 +98,11 @@
   fill: var(--ink);
   font-size: 13px;
   font-variant-numeric: tabular-nums;
+}
+.chartNote {
+  margin: 10px 0 0;
+  color: var(--soft-ink);
+  font-size: 12px;
 }
 .srOnly {
   position: absolute;

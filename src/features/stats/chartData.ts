@@ -6,7 +6,7 @@ export function getYearChartRows<T>(rows: T[]): T[] {
 
 export function getHighlightedChartRow(rows: ChartRow[]): ChartRow | undefined {
   return rows.reduce<ChartRow | undefined>(
-    (best, row) => (!best || row.value > best.value ? row : best),
+    (best, row) => (!best || row.value >= best.value ? row : best),
     undefined,
   );
 }
@@ -14,26 +14,19 @@ export function getHighlightedChartRow(rows: ChartRow[]): ChartRow | undefined {
 export function getPlayerChartRows(
   rows: { playerCount: number; gameCount: number }[],
 ): ChartRow[] {
-  const regularRows = rows.filter((row) => row.playerCount <= 10).slice(0, 10);
-  const groupedRows = rows.filter(
-    (row) => row.playerCount > 10 && row.playerCount <= 12,
+  const countBySize = new Map(
+    rows.map((row) => [row.playerCount, row.gameCount]),
   );
-  const overflowRows = rows.filter((row) => row.playerCount > 12);
-  const result = regularRows.map((row) => ({
-    label: `${row.playerCount} players`,
-    value: row.gameCount,
-  }));
-  if (groupedRows.length) {
-    result.push({
-      label: "11–12 players",
-      value: groupedRows.reduce((sum, row) => sum + row.gameCount, 0),
-    });
+  const playerRows = Array.from({ length: 10 }, (_, index) => {
+    const playerCount = index + 1;
+    return {
+      label: playerCount === 1 ? "1 player" : `${playerCount} players`,
+      value: countBySize.get(playerCount) ?? 0,
+    };
+  });
+  const elevenPlayerCount = countBySize.get(11);
+  if (elevenPlayerCount !== undefined) {
+    playerRows.push({ label: "11+ players", value: elevenPlayerCount });
   }
-  if (overflowRows.length) {
-    result.push({
-      label: "13+ players",
-      value: overflowRows.reduce((sum, row) => sum + row.gameCount, 0),
-    });
-  }
-  return result.slice(0, 12);
+  return playerRows;
 }

@@ -48,14 +48,27 @@ describe("StatsPage", () => {
     expect(getYearChartRows(years)[0]?.label).toBe("2006");
   });
 
-  it("caps player rows and groups higher counts as 13+", () => {
+  it("breaks year ties in favor of the latest visible year", () => {
+    const rows = getYearChartRows([
+      ...Array.from({ length: 13 }, (_, index) => ({
+        label: String(2000 + index),
+        value: 1,
+      })),
+      { label: "2023", value: 8 },
+      { label: "2024", value: 8 },
+    ]);
+    expect(getHighlightedChartRow(rows)?.label).toBe("2024");
+  });
+
+  it("shows player counts 1 through 10 and uses the API's 11 value for 11+", () => {
     const players = Array.from({ length: 20 }, (_, index) => ({
       playerCount: index + 1,
-      gameCount: 1,
+      gameCount: (index + 1) * 10,
     }));
     const chartRows = getPlayerChartRows(players);
-    expect(chartRows).toHaveLength(12);
-    expect(chartRows.at(-1)).toEqual({ label: "13+ players", value: 8 });
+    expect(chartRows).toHaveLength(11);
+    expect(chartRows[0]).toEqual({ label: "1 player", value: 10 });
+    expect(chartRows[10]).toEqual({ label: "11+ players", value: 110 });
   });
 
   it("renders chart summaries as accessible text and displays the collection totals", async () => {
@@ -76,5 +89,8 @@ describe("StatsPage", () => {
     expect(
       document.getElementById("Games-by-player-count-text"),
     ).toHaveTextContent("2 players: 4 games");
+    expect(
+      screen.getByText("A game counts once per size it supports."),
+    ).toBeInTheDocument();
   });
 });

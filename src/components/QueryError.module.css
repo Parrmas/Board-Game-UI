@@ -1,0 +1,27 @@
+.error {
+  color: var(--soft-ink);
+}
+
+.error p {
+  margin: 0 0 0.5rem;
+}
+
+.retry {
+  min-height: 44px;
+  border: 1px solid var(--ink);
+  border-radius: 2px;
+  background: transparent;
+  color: var(--ink);
+  padding: 0.5rem 0.75rem;
+  font: inherit;
+  cursor: pointer;
+}
+
+.retry:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.retry:disabled {
+  cursor: wait;
+}

@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import {
@@ -6,6 +7,7 @@ import {
   getTopRated,
 } from "../../api/discovery";
 import type { GameDetail } from "../../api/games";
+import { QueryError } from "../../components/QueryError";
 import { WakingState } from "../../components/WakingState";
 import {
   getHighlightedChartRow,
@@ -15,6 +17,7 @@ import {
 import styles from "./StatsPage.module.css";
 
 export function StatsPage() {
+  const [retrying, setRetrying] = useState<Record<string, boolean>>({});
   const stats = useQuery({
     queryKey: ["overallStats"],
     queryFn: getOverallStats,
@@ -30,6 +33,14 @@ export function StatsPage() {
     queryFn: getMostComplex,
     staleTime: 300_000,
   });
+  const retry = async (key: string, refetch: () => Promise<unknown>) => {
+    setRetrying((current) => ({ ...current, [key]: true }));
+    try {
+      await refetch();
+    } finally {
+      setRetrying((current) => ({ ...current, [key]: false }));
+    }
+  };
   const data = stats.data;
   return (
     <div className={styles.page}>
@@ -41,10 +52,12 @@ export function StatsPage() {
       <WakingState
         isPending={stats.isPending || rated.isPending || complex.isPending}
       />
-      {stats.isError ? (
-        <p className={styles.message} role="alert">
-          Collection statistics could not load.
-        </p>
+      {stats.isError || retrying.stats ? (
+        <QueryError
+          message="Collection statistics could not load."
+          onRetry={() => retry("stats", stats.refetch)}
+          isRetrying={retrying.stats === true || stats.isFetching}
+        />
       ) : (
         data && (
           <>
@@ -65,6 +78,7 @@ export function StatsPage() {
               <BarChart
                 title="Games by player count"
                 rows={getPlayerChartRows(data.players)}
+                footnote="A game counts once per size it supports."
               />
               <BarChart
                 title="Games by playing time"
@@ -90,14 +104,18 @@ export function StatsPage() {
           title="Top rated"
           items={rated.data?.data ?? []}
           loading={rated.isPending}
-          error={rated.isError}
+          error={rated.isError || retrying.rated === true}
+          onRetry={() => retry("rated", rated.refetch)}
+          isRetrying={retrying.rated === true || rated.isFetching}
           metric={(game) => `${game.average_rating?.toFixed(1) ?? "—"} rating`}
         />
         <Ranking
           title="Most complex"
           items={complex.data?.data ?? []}
           loading={complex.isPending}
-          error={complex.isError}
+          error={complex.isError || retrying.complex === true}
+          onRetry={() => retry("complex", complex.refetch)}
+          isRetrying={retrying.complex === true || complex.isFetching}
           metric={(game) =>
             `${game.complexity_weight?.toFixed(2) ?? "—"} complexity`
           }
@@ -121,10 +139,12 @@ function BarChart({
   title,
   rows,
   compact = false,
+  footnote,
 }: {
   title: string;
   rows: { label: string; value: number }[];
   compact?: boolean;
+  footnote?: string;
 }) {
   const visibleRows = compact ? getYearChartRows(rows) : rows;
   const max = Math.max(...visibleRows.map((row) => row.value), 1);
@@ -184,6 +204,7 @@ function BarChart({
           );
         })}
       </svg>
+      {footnote && <p className={styles.chartNote}>{footnote}</p>}
       <p id={`${title.replaceAll(" ", "-")}-text`} className={styles.srOnly}>
         {compact && rows.length > visibleRows.length
           ? `Chart shows the latest ${visibleRows.length} years. `
@@ -198,12 +219,16 @@ function Ranking({
   items,
   loading,
   error,
+  onRetry,
+  isRetrying,
   metric,
 }: {
   title: string;
   items: GameDetail[];
   loading: boolean;
   error: boolean;
+  onRetry: () => void | Promise<unknown>;
+  isRetrying: boolean;
   metric: (game: GameDetail) => string;
 }) {
   return (
@@ -219,13 +244,17 @@ function Ranking({
           ))}
         </ol>
       ) : (
-        <p className={styles.message}>
-          {error
-            ? "Could not load this list."
-            : loading
-              ? "Loading…"
-              : "No games to show."}
-        </p>
+        error ? (
+          <QueryError
+            message="Could not load this list."
+            onRetry={onRetry}
+            isRetrying={isRetrying}
+          />
+        ) : (
+          <p className={styles.message}>
+            {loading ? "Loading…" : "No games to show."}
+          </p>
+        )
       )}
     </section>
   );

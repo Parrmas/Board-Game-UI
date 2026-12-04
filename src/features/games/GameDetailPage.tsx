@@ -5,6 +5,7 @@ import { getGame, type GameDetail, type ReferenceKind, type ReferenceItem } from
 import { ApiError } from '../../api/client'
 import { serializeGameSearchParams } from '../../api/gameSearchParams'
 import { WakingState } from '../../components/WakingState'
+import { QueryError } from '../../components/QueryError'
 import styles from './GameDetailPage.module.css'
 import { useSavedGame } from '../auth/useSavedGame'
 
@@ -16,6 +17,7 @@ const referenceGroups: Array<{ key: ReferenceKind; label: string }> = [
 ]
 
 export function GameDetailPage() {
+  const [retrying, setRetrying] = useState(false)
   const { id: rawId } = useParams()
   const location = useLocation()
   const id = rawId && /^\d+$/.test(rawId) ? Number(rawId) : NaN
@@ -29,7 +31,7 @@ export function GameDetailPage() {
     return <section className={styles.page}><Link className={styles.back} to={browseHref}>← Back to browse</Link><div className={styles.notFound}><div className={styles.checker} aria-hidden="true" /><h1>Game not found</h1><p>This game isn’t in the library.</p><Link className={styles.browseAll} to="/games">Browse all games</Link></div></section>
   }
 
-  if (!game) return <section className={styles.page}><Link className={styles.back} to={browseHref}>← Back to browse</Link><WakingState isPending={gameQuery.isPending} />{gameQuery.isError && <div className={styles.error} role="alert"><p>The game could not load.</p><button type="button" onClick={() => void gameQuery.refetch()}>Try again</button></div>}</section>
+  if (!game) return <section className={styles.page}><Link className={styles.back} to={browseHref}>← Back to browse</Link><WakingState isPending={gameQuery.isPending && !retrying} />{(gameQuery.isError || retrying) && <QueryError message="The game could not load." onRetry={async () => { setRetrying(true); try { await gameQuery.refetch() } finally { setRetrying(false) } }} isRetrying={retrying || gameQuery.isFetching} />}</section>
 
   return <Detail game={game} browseHref={browseHref} />
 }

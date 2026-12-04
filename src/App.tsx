@@ -10,6 +10,7 @@ import { SignInPage } from "./features/auth/SignInPage";
 import { ShelfPage } from "./features/auth/ShelfPage";
 import { HomePage } from "./features/home/HomePage";
 import { StatsPage } from "./features/stats/StatsPage";
+import { DevelopersPage } from "./routes/DevelopersPage";
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: false } },
@@ -35,10 +36,7 @@ export default function App() {
               <Route path="games" element={<GamesPage />} />
               <Route path="games/:id" element={<GameDetailPage />} />
               <Route path="stats" element={<StatsPage />} />
-              <Route
-                path="developers"
-                element={<Placeholder title="For developers" />}
-              />
+              <Route path="developers" element={<DevelopersPage />} />
               <Route path="sign-in" element={<SignInPage />} />
               <Route path="shelf" element={<ShelfPage />} />
               <Route path="_styles" element={<StylesPage />} />

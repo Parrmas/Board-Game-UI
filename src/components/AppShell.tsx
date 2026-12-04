@@ -1,4 +1,5 @@
-import { NavLink, Outlet, useNavigate } from 'react-router-dom'
+import { useEffect } from 'react'
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import logo from '../assets/logo.png'
 import { getSwaggerUrl } from '../api/url'
 import styles from './AppShell.module.css'
@@ -15,7 +16,12 @@ const navLinkClass = (isActive: boolean) => `${styles.navLink}${isActive ? ` ${s
 
 export function AppShell() {
   const { user, ready, signOut } = useAuth()
+  const { pathname } = useLocation()
   const navigate = useNavigate()
+  useEffect(() => {
+    const title = getPageTitle(pathname)
+    document.title = `${title} — The Border`
+  }, [pathname])
   return (
     <div className={styles.app}>
       <header className={styles.header}>
@@ -36,4 +42,16 @@ export function AppShell() {
       </footer>
     </div>
   )
+}
+
+function getPageTitle(pathname: string) {
+  if (pathname === '/') return 'Home'
+  if (pathname === '/games') return 'Browse games'
+  if (/^\/games\/[^/]+$/.test(pathname)) return 'Game details'
+  if (pathname === '/stats') return 'Library stats'
+  if (pathname === '/developers') return 'For developers'
+  if (pathname === '/sign-in') return 'Sign in'
+  if (pathname === '/shelf') return 'My shelf'
+  if (pathname === '/_styles') return 'Style reference'
+  return 'Page not found'
 }

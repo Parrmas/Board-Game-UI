@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, describe, expect, it } from 'vitest'
 import { AuthContext } from '../features/auth/authContext'
@@ -25,5 +25,21 @@ describe('AppShell auth navigation', () => {
 
     expect(screen.getByRole('link', { name: username })).toHaveAttribute('title', username)
     expect(screen.getByRole('button', { name: 'Sign out' })).toBeInTheDocument()
+  })
+
+  it.each([
+    ['/', 'Home'],
+    ['/games', 'Browse games'],
+    ['/games/13', 'Game details'],
+    ['/stats', 'Library stats'],
+    ['/developers', 'For developers'],
+    ['/sign-in', 'Sign in'],
+    ['/shelf', 'My shelf'],
+    ['/_styles', 'Style reference'],
+    ['/missing', 'Page not found'],
+  ])('sets the document title for %s', async (path, title) => {
+    renderShell({ user: null, ready: false, signIn: async () => {}, signUp: async () => {}, signOut: async () => {} }, path)
+
+    await waitFor(() => expect(document.title).toBe(`${title} — The Border`))
   })
 })

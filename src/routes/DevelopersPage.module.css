@@ -1,0 +1,273 @@
+.page {
+  max-width: 900px;
+  margin-inline: auto;
+}
+
+.intro {
+  max-width: none;
+  padding-bottom: 36px;
+  border-bottom: 1px solid var(--rule-strong);
+}
+
+.kicker {
+  margin: 0 0 12px;
+  color: var(--soft-ink);
+  font-family: var(--font-label);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.intro h1 {
+  margin: 0 0 12px;
+  font-family: var(--font-display);
+  font-size: clamp(38px, 6vw, 64px);
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+}
+
+.intro > p:not(.kicker) {
+  max-width: 600px;
+  margin: 0 0 20px;
+  color: var(--soft-ink);
+  font-size: 18px;
+  line-height: 1.55;
+}
+
+.docsLink {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  color: var(--ink);
+  font-weight: 600;
+  text-underline-offset: 4px;
+}
+
+.section {
+  padding-block: 30px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.section h2 {
+  margin: 0 0 12px;
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.section > p {
+  margin: 0 0 14px;
+  color: var(--soft-ink);
+  overflow-wrap: anywhere;
+}
+
+.desktopSetup {
+  margin-top: 24px;
+}
+
+.desktopSetup h3 {
+  margin: 0 0 10px;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.codeBlock {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid var(--rule-strong);
+  background: var(--card);
+}
+
+.commandBlock {
+  align-items: center;
+}
+
+.codeBlock pre {
+  min-width: 0;
+  max-width: 100%;
+  margin: 0;
+  overflow-x: auto;
+  color: var(--ink);
+  font-family: var(--font-label);
+  font-size: 13px;
+  line-height: 1.6;
+  white-space: pre;
+}
+
+.codeBlock pre:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.commandBlock pre {
+  flex: 1;
+  overflow-x: visible;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.copyButton {
+  min-width: 44px;
+  min-height: 44px;
+  flex: 0 0 auto;
+  padding: 8px 10px;
+  border: 1px solid var(--ink);
+  border-radius: 2px;
+  color: var(--ink);
+  background: transparent;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.copyButton:focus-visible,
+.docsLink:focus-visible,
+.config summary:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.config {
+  margin-top: 12px;
+}
+
+.config summary {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  color: var(--ink);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.config .codeBlock {
+  margin-top: 8px;
+}
+
+.tableWrap {
+  max-width: 100%;
+}
+
+.toolTable {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.toolTable th,
+.toolTable td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--rule);
+  vertical-align: top;
+}
+
+.toolTable thead th {
+  color: var(--soft-ink);
+  font-family: var(--font-label);
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.toolTable tbody th {
+  width: 290px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.toolTable tbody td {
+  color: var(--soft-ink);
+  font-size: 14px;
+}
+
+.toolTable code {
+  font-family: var(--font-label);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.prompts,
+.notes {
+  margin: 0;
+  padding-left: 22px;
+}
+
+.prompts li,
+.notes li {
+  padding-block: 5px;
+}
+
+.notes {
+  color: var(--soft-ink);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+@media (max-width: 600px) {
+  .intro {
+    padding-bottom: 28px;
+  }
+
+  .section {
+    padding-block: 24px;
+  }
+
+  .codeBlock {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .codeBlock pre {
+    width: 100%;
+  }
+
+  .toolTable,
+  .toolTable tbody,
+  .toolTable tr,
+  .toolTable th,
+  .toolTable td {
+    display: block;
+    width: 100%;
+  }
+
+  .toolTable thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    clip-path: inset(50%);
+  }
+
+  .toolTable tbody tr {
+    padding-block: 10px;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .toolTable tbody th,
+  .toolTable tbody td {
+    padding: 3px 0;
+    border: 0;
+  }
+
+  .toolTable tbody td {
+    padding-top: 0;
+  }
+}

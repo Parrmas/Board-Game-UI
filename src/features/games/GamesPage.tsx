@@ -8,6 +8,7 @@ import { FilterRail, type FilterRailHandle } from './FilterRail'
 import { filterChips, referenceKinds, type ReferenceChipNames } from './filterChips'
 import { formatGameCount } from './gameCountLabel'
 import { GameCard } from '../../components/GameCard'
+import { QueryError } from '../../components/QueryError'
 import { WakingState } from '../../components/WakingState'
 import styles from './GamesPage.module.css'
 
@@ -19,6 +20,7 @@ export function GamesPage() {
   const { page, name, filters } = useMemo(() => parseGameSearchParams(location.search), [location.search])
   const [search, setSearch] = useState(name)
   const [mobileOpen, setMobileOpen] = useState(false)
+  const [retrying, setRetrying] = useState(false)
   const [draftFilters, setDraftFilters] = useState<GameFilters>(filters)
   const draftFiltersRef = useRef(draftFilters)
   const [desktopDraftFilters, setDesktopDraftFilters] = useState<GameFilters>(filters)
@@ -60,8 +62,15 @@ export function GamesPage() {
   const total = countQuery.data?.total ?? 0
   const pageCount = Math.ceil(total / PAGE_SIZE)
   const isInitialLoading = gamesQuery.isPending && !games
-  const hasInitialError = (gamesQuery.isError && !games) || (countQuery.isError && !countQuery.data)
-  const retry = () => { void gamesQuery.refetch(); void countQuery.refetch() }
+  const hasInitialError = (gamesQuery.isError && !games) || (countQuery.isError && !countQuery.data) || (retrying && !games)
+  const retry = async () => {
+    setRetrying(true)
+    try {
+      await Promise.all([gamesQuery.refetch(), countQuery.refetch()])
+    } finally {
+      setRetrying(false)
+    }
+  }
 
   const writeUrl = useCallback((nextPage: number, nextName: string, nextFilters: GameFilters, replace = false) => {
     const query = serializeGameSearchParams({ page: nextPage, name: nextName, filters: nextFilters }, optionsQuery.data && {
@@ -151,8 +160,8 @@ export function GamesPage() {
           </div>}
           {mobileOpen && <><button type="button" className={styles.scrim} aria-label="Close filters" onClick={closeDrawer} /><FilterRail ref={drawerRef} filters={draftFilters} name={name} onChange={updateDrawerDraft} gamesCount={total} mobile onApply={applyDrawerDraft} onClose={closeDrawer} /></>}
           <WakingState isPending={isInitialLoading} />
-          {hasInitialError ? <div className={styles.error} role="alert"><p>The library could not load.</p><button type="button" onClick={retry}>Try again</button></div> : <>
-            {(gamesQuery.isError || countQuery.isError) && <div className={styles.inlineError} role="alert"><span>The library could not refresh.</span><button type="button" onClick={retry}>Try again</button></div>}
+          {hasInitialError ? <QueryError message="The library could not load." onRetry={retry} isRetrying={retrying || gamesQuery.isFetching || countQuery.isFetching} /> : <>
+            {(gamesQuery.isError || countQuery.isError || retrying) && <QueryError message="The library could not refresh." onRetry={retry} isRetrying={retrying || gamesQuery.isFetching || countQuery.isFetching} />}
             {!isInitialLoading && countQuery.data && <p className={styles.resultCount} aria-live="polite" aria-atomic="true">{formatGameCount(total, hasActiveFilters)}</p>}
             {isInitialLoading ? <SkeletonGrid /> : games?.length ? <div ref={resultsRef}>
               <div className={styles.grid} aria-busy={gamesQuery.isFetching}>{games.map((game) => <GameCard key={game.bgg_id} game={game} />)}</div>
